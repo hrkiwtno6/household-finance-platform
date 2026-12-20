@@ -1,0 +1,599 @@
+/* トークンだけを使う (#230)。styles.css に実在する名前だけを並べる。
+   このファイルは色の検査（tests/rules/test_no_hardcoded_colors.py は *.ts だけを読む）
+   の外にあるので、色を直書きしても止まらない。書かないのは規約である。 */
+.nl-reconciliation {
+  display: grid;
+  /* 列を言う。言わないと暗黙の 1 列は、いちばん幅の広い子の最小幅（形式の選択欄は
+     選択肢の文字の長さぶん）まで広がり、ほかの子もその幅へ伸びる。390px ではそれが
+     パネルの箱より広く、中身が右へはみ出して、祖先に切られた — ページは横に伸びない
+     ので、文字が途中で終わっていることだけが残る。minmax(0, 1fr) なら、列は箱の幅を
+     越えない。下の grid も、同じ理由で同じ書き方にしてある。 */
+  grid-template-columns: minmax(0, 1fr);
+  /* 店名・補足・ファイル名は切れ目の無い長い文字列でありうる。折り返して全部見せる。 */
+  overflow-wrap: anywhere;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  /* 親が grid のとき、中の表の最小幅で親ごと広がるのを止める。 */
+  min-width: 0;
+}
+
+.nl-reconciliation__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.nl-reconciliation__head h3 {
+  margin: 0.125rem 0 0;
+  font-size: 1rem;
+}
+
+.nl-reconciliation__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.nl-reconciliation__field input,
+.nl-reconciliation__field select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 形式チェックは <dialog>。ネイティブの dialog は既定でビューポートに対して中央寄せに
+   なり、幅は内容に合わせて広がる。そのまま置くと 390px で左右がはみ出すので、パネルの
+   中に収まるブロックとして置き直す。position / inset / margin / max-width のどれが
+   欠けても、中央寄せか内容幅のどちらかが残る。 */
+.nl-reconciliation__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* width: 100% に内側の余白と枠を足すと、箱が親より広くなる。余白ごと 100% にする。 */
+  box-sizing: border-box;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  position: static;
+  inset: auto;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: inherit;
+}
+
+.nl-reconciliation__stage h4 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.nl-reconciliation__checks {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__checks dt {
+  color: var(--ink-muted);
+}
+
+.nl-reconciliation__checks dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* スマホの幅では、項目名の下に値を置く。2 列のままだと値の列が 110px ほどしか無く、
+   長い値（確定前の明細の「行の検証」）が十数行の細い帯になる。 */
+@media (max-width: 30rem) {
+  .nl-reconciliation__checks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .nl-reconciliation__checks dd {
+    margin-bottom: 0.375rem;
+  }
+}
+
+.nl-reconciliation__note,
+.nl-reconciliation__notice,
+.nl-reconciliation__statement {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem 1rem;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__summary dt {
+  color: var(--ink-muted);
+}
+
+.nl-reconciliation__summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.nl-reconciliation__blocked {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--attention-surface);
+  color: var(--attention-text);
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__blocked p {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.nl-reconciliation__blocked ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.nl-reconciliation__section {
+  border-top: 1px solid var(--color-outline-variant);
+  padding-top: 0.5rem;
+  min-width: 0;
+}
+
+.nl-reconciliation__section > summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 表は幅の狭い画面でも読めるように、横スクロールをこの箱の中に閉じる。高さも
+   この箱で切り、見出しは箱の上端に留める — 50 行を繰る間、列の意味を見失わない。 */
+.nl-reconciliation__rows {
+  margin-top: 0.5rem;
+  max-height: 28rem;
+  overflow: auto;
+}
+
+.nl-reconciliation__rows table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nl-reconciliation__rows thead {
+  position: sticky;
+  top: 0;
+}
+
+.nl-reconciliation__rows th {
+  background: var(--color-surface-container);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.nl-reconciliation__rows th,
+.nl-reconciliation__rows td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+/* 店名と補足は長い。折り返して全部見せる。 */
+.nl-reconciliation__rows td {
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__rows td.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* 左（既存）と右（CSV）の境目。 */
+.nl-reconciliation__rows td[data-side='after'][data-col='date'],
+.nl-reconciliation__rows thead tr:first-child th + th,
+.nl-reconciliation__rows thead tr:last-child th:nth-child(5) {
+  border-left: 2px solid var(--color-outline);
+}
+
+.nl-reconciliation__sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/*
+ * 行の扱い（反映しない、削除しない理由、店名を残す）と、済ませた判断。色では言わず、
+ * 文で言う。枠で囲むのは、店名や補足の副行と見分けるためである。
+ */
+.nl-reconciliation__mark {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.125rem;
+  padding: 0 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* 選んだ店名（未保存）。計画の値の下に、別の行として置く。 */
+.nl-reconciliation__staged {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* 行の中の「編集」と、取り消す／戻す。値の下に置き、行の高さを増やしすぎない大きさにする。 */
+.nl-reconciliation__edit {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.nl-reconciliation__rows td[data-col='action'] {
+  white-space: nowrap;
+}
+
+/* 変わる箇所は色だけで示さない。文字「変更」を必ず添える。 */
+.nl-reconciliation__changed {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--attention-text);
+  background: var(--attention-surface);
+}
+
+.nl-reconciliation__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nl-reconciliation__group {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  min-width: 0;
+}
+
+.nl-reconciliation__group-head {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.nl-reconciliation__group ul,
+.nl-reconciliation__months {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__reasons {
+  color: var(--attention-text);
+}
+
+.nl-reconciliation__sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+
+/* 決定の部品（対応の選択・同意）。選択欄は、長い選択肢でも入れ物の幅を越えない。 */
+.nl-reconciliation__decide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__decide p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 区分をまとめて選ぶ欄と、未保存の件数・保存・取り消し。狭い幅では折り返す。 */
+.nl-reconciliation__scope-bulk,
+.nl-reconciliation__scope-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__scope-bulk {
+  margin-top: 0.5rem;
+}
+
+.nl-reconciliation__scope-bulk span {
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+.nl-reconciliation__pair span {
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__pair select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nl-reconciliation__judge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+/* 最終確認と、登録の結果。箱の中の文字を、比較の結果と同じ大きさにする（指定しないと、一覧と文だけが
+   既定の大きさになり、390px では金額が「円」の前で折れた）。 */
+.nl-reconciliation__confirm,
+.nl-reconciliation__applied {
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__confirm p,
+.nl-reconciliation__applied p {
+  margin: 0;
+}
+
+.nl-reconciliation__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.nl-reconciliation__list li + li {
+  margin-top: 0.125rem;
+}
+
+/* 金額と「円」のあいだで折らない。 */
+.nl-reconciliation__amount {
+  white-space: nowrap;
+}
+
+.nl-reconciliation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.nl-reconciliation__failure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.nl-reconciliation__failure code {
+  overflow-wrap: anywhere;
+}
+
+/* 断りの文と行番号の一覧。段落の既定の余白を消して、一覧と詰めて並べる（#541）。 */
+.nl-reconciliation__error p {
+  margin: 0;
+}
+
+/* 取り込み方の切り替え（#541）。390px でも選択肢が箱からはみ出さないよう、折り返して並べる。 */
+.nl-reconciliation__mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.nl-reconciliation__mode legend {
+  padding: 0 0.25rem;
+  color: var(--ink-muted);
+}
+
+.nl-reconciliation__mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.nl-reconciliation__added {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-success);
+}
+
+/* 390px では左右に並べると金額が画面の外に出る。1 行を「見出し: 値」に積み、
+   既存と CSV を縦に並べる。見出しは各セルが自分で名乗るので、行頭の見出しは
+   視覚的にだけ隠し、読み上げには残す。 */
+@media (max-width: 30rem) {
+  /* 積んだ行は縦に長い。箱の中で縦に繰らせると、ページの中にもう 1 つ縦のスクロールが
+     できて指で扱いにくく、箱からはみ出した行が下の区分に重なって見える。高さは切らず、
+     ページごと繰る。見出しは各セルが名乗るので、留める見出しも要らない。 */
+  .nl-reconciliation__rows {
+    max-height: none;
+  }
+
+  .nl-reconciliation__rows table,
+  .nl-reconciliation__rows tbody,
+  .nl-reconciliation__rows tr,
+  .nl-reconciliation__rows td {
+    display: block;
+    width: 100%;
+  }
+
+  .nl-reconciliation__rows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .nl-reconciliation__rows tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-outline-variant);
+  }
+
+  .nl-reconciliation__rows td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.125rem 0;
+    border: none;
+  }
+
+  .nl-reconciliation__rows td::before {
+    content: attr(data-label);
+    color: var(--ink-muted);
+  }
+
+  .nl-reconciliation__rows td.amount {
+    text-align: left;
+  }
+
+  .nl-reconciliation__rows td[data-side='after'][data-col='date'] {
+    border-left: none;
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px dashed var(--color-outline-variant);
+  }
+
+  /* 行の扱いの印は、値の列の下に 1 つずつ置く。そのままだと、積んだセルの 2 列に 1 つずつ
+     流れ込み、左の列（欄の名前の下）に入った印が、どの値のことか読めなくなる。 */
+  .nl-reconciliation__rows td .nl-reconciliation__mark {
+    grid-column: 2;
+  }
+
+  /* 区分の選択欄は、欄の名前の下に、カードの幅で置く。値の列（カードの 3 分の 1 ほど）に入れると、閉じた
+     選択欄が、選んだ値の文字を切る（「個人（自分）」が「個人（」になる）。 */
+  .nl-reconciliation__rows td app-scope-select {
+    grid-column: 1 / -1;
+  }
+
+  /* 店名の入力欄も、欄の名前の下にカードの幅で置く（値の列は狭い）。選んだ店名と「編集」は、値の列に置く。
+     何も指定しないと、積んだセルの 2 列に順に流れ込み、欄の名前の下（左の列）に入ってしまう。 */
+  .nl-reconciliation__rows td app-nl-reconciliation-merchant-input {
+    grid-column: 1 / -1;
+  }
+
+  .nl-reconciliation__rows td .nl-reconciliation__staged,
+  .nl-reconciliation__rows td .nl-reconciliation__edit {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  /* 操作のセルは、欄の名前（「操作」）が短い。ほかのセルと同じ 7rem＋残りに割ると、ボタンが 75px ほどの列に
+     入り、「更新しない」が途中で折れる。名前の幅だけ取り、残りをボタンに渡す。 */
+  .nl-reconciliation__rows td[data-col='action'] {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    white-space: normal;
+  }
+
+  .nl-reconciliation__rows td[data-col='action'] button {
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  /* 「変更」の印は、行の高さ・列の幅に引き伸ばさない（隣に 2 行の値が来ると、縦に長い箱になる）。 */
+  .nl-reconciliation__rows td .nl-reconciliation__changed {
+    align-self: start;
+    justify-self: start;
+  }
+
+  /* 操作の無い行は、空の「操作」を出さない（欄の名前だけが残る）。 */
+  .nl-reconciliation__rows td[data-col='action']:empty,
+  .nl-reconciliation__rows td[data-col='action']:not(:has(button, span)) {
+    display: none;
+  }
+
+  .nl-reconciliation__sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+  比較の結果の見出し（#423 段階 ②）。見るべき 4 つの件数（新規・更新・削除・要確認）を、内訳の一覧より先に、
+  大きく並べる。値はサーバの集計で、ここは見せ方だけ。
+*/
+.nl-reconciliation__headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nl-reconciliation__headline li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 999px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.nl-reconciliation__headline span {
+  font-size: 1.1rem;
+}
+
+/* 下部の要約。操作の行の真上で、登録したあとの数を言う。 */
+.nl-reconciliation__bottom {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}

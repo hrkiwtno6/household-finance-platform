@@ -10,3 +10,10 @@ __pycache__/
 *.log
 *.db
 data/
+node_modules/
+.angular/
+dist/
+*.sqlite*
+coverage/
+*.log
+*.jsonl

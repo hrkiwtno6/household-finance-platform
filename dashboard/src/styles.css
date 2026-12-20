@@ -1,0 +1,701 @@
+/* 意味トークン（#230）。
+   値は Issue #230 本文の「確定カラールール」から。役の名前は Material Design 3
+   に合わせ、区分ごとに base / on-base / container / on-container の4役を置く。
+
+   ライトを :root に、ダークを :root[data-theme="dark"] に置く。どちらが当たるかは
+   index.html 冒頭の同期スクリプトが起動前に決めるので、prefers-color-scheme を
+   見る CSS フォールバックは持たない —— JS の無い環境ではこの SPA は
+   そもそも何も描画しないため、書いても到達しない。 */
+:root {
+  color-scheme: light;
+  --font-family-ui: "Avenir Next", "Inter", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-family-display: "Avenir Next", "Inter", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-family-data: "Avenir Next", "Inter", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --tracking-eyebrow: 0.14em;
+
+  /* 基礎 */
+  --color-background: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-container: #f0f2f5;
+  --color-on-surface: #1b1b1f;
+  --color-on-surface-variant: #5f6368;
+  /* 部品の輪郭は地に対して 3:1 が要る（ルール8）。Issue 本文の #c4c7c5 は 1.52
+     しか無いので、そちらは装飾の区切り線として outline-variant に置き、
+     輪郭には 3.02 を満たす値を別に持つ。 */
+  --color-outline: #878d89;
+  --color-outline-variant: #c4c7c5;
+  /* 影は色ではなく奥行きだが、地が変われば要る濃さも変わる。ライトでダークの
+     濃さを使うと黒い縁取りに見えるので、テーマごとに1つだけ持つ。 */
+  --color-shadow: rgba(15, 23, 42, 0.1);
+  /* ダイアログの後ろを覆う幕。明るくても暗くても「奥を隠す」のが役目なので
+     テーマで値を変えない。 */
+  --color-scrim: rgba(0, 0, 0, 0.62);
+
+  /* 区分。「すべて」は明細の分類ではなく表示範囲を示す操作色なので、
+     primary（主操作・選択中）と同じ役を担う。rgb の三つ組は、操作状態の
+     重ね（下の --state-*-opacity）とヒートマップの濃淡が使う。 */
+  --color-primary: #2563eb;
+  --color-primary-rgb: 37, 99, 235;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dbeafe;
+  --color-on-primary-container: #1e3a8a;
+
+  --color-shared: #0f766e;
+  --color-shared-rgb: 15, 118, 110;
+  --color-on-shared: #ffffff;
+  --color-shared-container: #ccfbf1;
+  --color-on-shared-container: #134e4a;
+
+  /* 個人A は閲覧者本人、個人B は相手（#230 のオーナー決定 2026-09-21）。 */
+  --color-personal-a: #4f46e5;
+  --color-personal-a-rgb: 79, 70, 229;
+  --color-on-personal-a: #ffffff;
+  --color-personal-a-container: #e0e7ff;
+  --color-on-personal-a-container: #312e81;
+
+  --color-personal-b: #be185d;
+  --color-personal-b-rgb: 190, 24, 93;
+  --color-on-personal-b: #ffffff;
+  --color-personal-b-container: #fce7f3;
+  --color-on-personal-b-container: #831843;
+
+  /* 状態。Issue 本文の #15803d / #b45309 は地 #f0f2f5 に対して 4.47 / 4.48 で
+     4.5 に一歩届かなかったので、1段だけ暗くしてある。見た目の差は無い。 */
+  --color-success: #157f3d;
+  --color-success-rgb: 21, 127, 61;
+  --color-warning: #b35309;
+  --color-warning-rgb: 179, 83, 9;
+  --color-error: #b42318;
+  --color-error-rgb: 180, 35, 24;
+  --color-info: var(--color-primary);
+
+  /* 増加は注意、減少は良好（オーナー決定）。色だけで伝えないため、使う側は
+     必ず矢印と数値を併記する。 */
+  --color-delta-up: var(--color-warning);
+  --color-delta-down: var(--color-success);
+  --color-focus-ring: var(--color-primary);
+  /* 土は青、日は赤という暦の習わし。新しい色を足さずに済むよう、意味だけを
+     名前にして値は既存の役から借りる（ルール5「専用の新色は追加しない」）。 */
+  --color-weekday-saturday: var(--color-primary);
+  --color-weekday-sunday: var(--color-error);
+
+  /* 操作状態（ルール4）。対象の Base 色を背景へ何割合成するか。
+     color-mix() は browserslist の下限 Chrome 109 に無いので、使う側は同じ色の
+     単色グラデーションを background-image として背景色に重ねる。 */
+  --state-hover-opacity: 0.08;
+  --state-pressed-opacity: 0.12;
+  --state-disabled-content-opacity: 0.38;
+  --state-disabled-container-opacity: 0.12;
+
+  /* 旧トークン（#183 由来）の受け皿。画面はまだこの名前で書かれているので、
+     新しい意味トークンへ差し向けてテーマに追従させる。名前そのものの整理は
+     直書き色を消し終えてから行う。 */
+  --bg: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-container);
+  --surface-3: var(--color-surface-container);
+  --border: var(--color-outline-variant);
+  --text: var(--color-on-surface);
+  --muted: var(--color-on-surface-variant);
+  --ink-strong: var(--color-on-surface);
+  --ink-muted: var(--color-on-surface-variant);
+  --accent: var(--color-primary);
+  --accent-strong: var(--color-primary);
+  --accent-soft: var(--color-primary-container);
+  --danger: var(--color-error);
+  --focus-ring: var(--color-focus-ring);
+  --nav-neutral-border: var(--color-outline-variant);
+  --action-neutral-text: var(--color-on-surface);
+  --action-neutral-border: var(--color-outline);
+  --action-neutral-fill: var(--color-surface-container);
+  --action-neutral-fill-strong: var(--color-surface-container);
+  --action-neutral-focus: rgba(var(--color-primary-rgb), 0.22);
+  /* バッジは Container を地に、その上の文字は必ず on-container を使う。
+     ライトの primary は Base を Container に乗せると 4.24 で AA に届かない。 */
+  --scope-all-text: var(--color-on-primary-container);
+  --scope-all-surface: var(--color-primary-container);
+  --scope-shared-text: var(--color-on-shared-container);
+  --scope-shared-surface: var(--color-shared-container);
+  --scope-shared-rgb: var(--color-shared-rgb);
+  --scope-personal-text: var(--color-on-personal-a-container);
+  --scope-personal-surface: var(--color-personal-a-container);
+  --scope-personal-rgb: var(--color-personal-a-rgb);
+  --delta-up-text: var(--color-delta-up);
+  --delta-up-surface: var(--color-surface-container);
+  --delta-down-text: var(--color-delta-down);
+  --delta-down-surface: var(--color-surface-container);
+  --attention-text: var(--color-warning);
+  --attention-surface: var(--color-surface-container);
+  --control-hover-border: var(--color-primary);
+  --control-hover-surface: rgba(var(--color-primary-rgb), var(--state-hover-opacity));
+  /* 入力フォームに置く 2 択（登録方法・利用区分）の寸法 (#423)。2 つは別の部品で、
+     片方ずつ値を持つと、次に触った側だけが変わって並びが崩れる（#365 はその状態
+     だった）。両方がここを読む。高さは、行の中の切替（約 32px）と主ボタン（44px）の間。 */
+  --choice-field-height: 42px;
+  --choice-field-gap: 4px;
+  --choice-field-padding: 3px;
+  --choice-field-font-size: 0.86rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #101316;
+  --color-surface: #161a1d;
+  --color-surface-container: #1d2226;
+  --color-on-surface: #e4e7eb;
+  --color-on-surface-variant: #aeb4ba;
+  --color-outline: #626d74;
+  --color-outline-variant: #41484d;
+  --color-shadow: rgba(2, 6, 23, 0.4);
+
+  --color-primary: #8ab4f8;
+  --color-primary-rgb: 138, 180, 248;
+  --color-on-primary: #1b1b1f;
+  --color-primary-container: #1e3a5f;
+  --color-on-primary-container: #dce8ff;
+
+  --color-shared: #5dd9cf;
+  --color-shared-rgb: 93, 217, 207;
+  --color-on-shared: #1b1b1f;
+  --color-shared-container: #123f3b;
+  --color-on-shared-container: #c8fff8;
+
+  --color-personal-a: #b7aeff;
+  --color-personal-a-rgb: 183, 174, 255;
+  --color-on-personal-a: #1b1b1f;
+  --color-personal-a-container: #312e5c;
+  --color-on-personal-a-container: #e5e0ff;
+
+  --color-personal-b: #f2a7cf;
+  --color-personal-b-rgb: 242, 167, 207;
+  --color-on-personal-b: #1b1b1f;
+  --color-personal-b-container: #54233e;
+  --color-on-personal-b-container: #ffe0f0;
+
+  --color-success: #6ee7a0;
+  --color-success-rgb: 110, 231, 160;
+  --color-warning: #f5c451;
+  --color-warning-rgb: 245, 196, 81;
+  --color-error: #ff8a80;
+  --color-error-rgb: 255, 138, 128;
+
+  /* var() を経由する役も、このブロックで改めて宣言する。そうしないと
+     「両テーマが同じ語彙を宣言している」という検査（tests/rules/
+     test_theme_contrast.py）が、片方にしか無いものとして読む。 */
+  --color-info: var(--color-primary);
+  --color-delta-up: var(--color-warning);
+  --color-delta-down: var(--color-success);
+  --color-focus-ring: var(--color-primary);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-background);
+  color: var(--text);
+  font-family: var(--font-family-ui);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: -0.01em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  line-height: 1.5;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.detail-shell .search-input {
+  width: min(420px, 100%);
+  padding: 12px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--text);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.detail-shell .category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--color-surface-container);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.detail-shell .category-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--text);
+}
+
+.detail-shell .modal-button {
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.detail-shell .modal-button--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
+}
+
+/* One pointer treatment for every control in the ledger (#183): the edge
+   picks up the accent faintly, so what is clickable is clickable on sight.
+   The scope switch carries its own, in shared/scope-choice.ts. */
+.detail-shell .category-trigger:hover,
+.detail-shell .transaction-edit-button:hover:not(:disabled) {
+  border-color: var(--control-hover-border);
+  box-shadow: inset 0 0 0 1px var(--control-hover-border);
+}
+
+.detail-shell .heat-cell:not(.heat-cell--muted):hover {
+  box-shadow: inset 0 0 0 2px var(--control-hover-border);
+}
+
+.detail-shell .table-actions,
+.detail-shell .table-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.detail-shell .transactions-table:has(.transaction-row--create) {
+  min-width: 0;
+}
+
+.detail-shell .transaction-row--create {
+  background: rgba(var(--color-primary-rgb), var(--state-hover-opacity));
+}
+
+/* Japanese card, bank and merchant names contain no spaces, so a browser left
+   to its own devices breaks them between any two characters -- a bank name split
+   down the middle in the payment history (#152). `keep-all` says break at a word
+   boundary or not at all.
+
+   One property, because this is one rule. `overflow-wrap: anywhere` was in here
+   briefly and #152's own regression case caught it: it permits a break anywhere
+   rather than overflow, which is the opposite of what keep-all asks for. The
+   `min-width: 0` that #120 needed is a different rule about flex children not
+   refusing to shrink, and it belongs where that layout is, not here.
+
+   Not every `nowrap` in this app is this rule either. A figure that must stay on
+   one line is a decision made per element. This is only about names that have
+   nowhere to break. */
+.wrap-name {
+  word-break: keep-all;
+}
+
+.detail-shell .transaction-row--pending-edit {
+  background: rgba(var(--color-warning-rgb), var(--state-pressed-opacity));
+  box-shadow: inset 4px 0 0 var(--color-warning);
+}
+
+.detail-shell .transaction-row--pending-scope,
+.payment-workspace .transaction-row--pending-scope {
+  background: rgba(var(--color-warning-rgb), var(--state-pressed-opacity));
+  box-shadow: inset 4px 0 0 var(--color-warning);
+}
+
+/* The bar is drawn inside the row's own left edge, so whatever starts at that
+   edge has to move in by more than the bar is wide (#123). Stated with the bar
+   rather than next to one of the screens that draws it. */
+.detail-shell .transaction-row--pending-edit > :first-child,
+.detail-shell .transaction-row--pending-scope > :first-child,
+.payment-workspace .transaction-row--pending-scope > :first-child {
+  padding-left: 12px;
+}
+
+.detail-shell .col-manual,
+.detail-shell .col-edit,
+.detail-shell .col-action {
+  width: 1%;
+  min-width: 4.5rem;
+  text-align: center;
+}
+
+.detail-shell .manual-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.detail-shell .manual-badge--new {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.detail-shell .manual-badge--edited {
+  background: var(--color-surface-container);
+  color: var(--color-warning);
+}
+
+.detail-shell .transaction-edit-button {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  box-shadow: none;
+}
+
+.detail-shell .transaction-edit-button[aria-pressed='true'] {
+  background: transparent;
+  color: #fdba74;
+}
+
+.detail-shell .transaction-input {
+  width: 100%;
+  min-width: 7rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-outline);
+  border-radius: 10px;
+  padding: 8px 9px;
+  background: var(--color-surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.detail-shell .transaction-input--date {
+  min-width: 11rem;
+}
+
+.detail-shell .transaction-input--amount {
+  min-width: 6.5rem;
+  text-align: right;
+}
+
+/* 主操作のボタン。min-height 44px は指で押せる下限（Apple の指針）。
+   padding だけだと 39.19px で、スマホで押し間違える大きさだった（2026-09-28）。 */
+.detail-shell .register-transaction-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--color-surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.detail-shell .register-transaction-button:hover:not(:disabled),
+.detail-shell .register-transaction-button:focus-visible:not(:disabled) {
+  background: var(--color-surface-container);
+  border-color: var(--color-outline);
+  outline: none;
+}
+
+.detail-shell .register-transaction-button:disabled {
+  border-color: var(--color-outline-variant);
+  background: var(--color-surface-container);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.detail-shell .trend-mutation-message {
+  margin: 0 0 12px;
+  color: #86efac;
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.detail-shell .trend-mutation-message--error {
+  color: #b91c1c;
+}
+
+.detail-shell .search-input:focus-visible,
+.detail-shell .category-select:focus-visible,
+.detail-shell .modal-button:focus-visible,
+.detail-shell .category-trigger:focus-visible,
+.detail-shell .heat-cell:focus-visible,
+.detail-shell .back-link:focus-visible {
+  border-color: var(--action-neutral-border);
+  box-shadow: 0 0 0 4px var(--action-neutral-focus);
+}
+
+.shared-amount-block {
+  display: grid;
+  gap: 8px;
+}
+
+.shared-metrics {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.shared-metrics strong {
+  color: var(--ink-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+.shared-metrics strong.negative {
+  color: var(--color-success);
+}
+
+.shared-divider {
+  height: 1px;
+  background: var(--color-surface-container);
+}
+
+.deposit-section {
+  display: grid;
+  gap: 10px;
+}
+
+.deposit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.deposit-head h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
+}
+
+.deposit-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.deposit-head i {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-surface-container);
+  color: var(--text);
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.deposit-list {
+  display: grid;
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.deposit-person-group {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.4fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.deposit-person-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.deposit-person-head strong {
+  color: var(--text);
+  font-size: 0.96rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.deposit-bank-list {
+  display: grid;
+  gap: 7px;
+}
+
+.deposit-bank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.deposit-bank-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.person-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: transparent;
+  color: #60a5fa;
+}
+
+.person-icon--partner {
+  background: transparent;
+  color: #f87171;
+}
+
+.person-avatar {
+  width: 26px;
+  height: 26px;
+  display: block;
+  object-fit: cover;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.person-avatar__hair,
+.person-avatar__body {
+  fill: currentColor;
+  opacity: 0.86;
+}
+
+.person-avatar__face {
+  fill: var(--color-on-surface);
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.bank-row-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  fill: currentColor;
+  flex: 0 0 auto;
+}
+
+.task-route__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  fill: currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.deposit-bank-row strong {
+  justify-self: end;
+  color: var(--ink-strong);
+  font-family: var(--font-family-data);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.heatmap-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.heatmap-title-row h2 {
+  margin: 0;
+}
+
+.heatmap-month-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-container);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (max-width: 640px) {
+  .deposit-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .deposit-person-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * 中央に固定したダイアログが開いている間、お知らせ（app-shell の .notice-overlay、中央）を画面の上へ寄せる（#77）。
+ * お知らせは閉じるまで残るので、そのあとで開いたダイアログの選択欄やボタンの上に重なり、押せなくしていた。
+ * お知らせはダイアログより上の層のまま読めて閉じられ、ダイアログの部品は覆わない。固定の層は data-dialog-layer を持つ
+ * （tests/rules/test_fixed_dialogs_keep_the_notice_aside.py）。
+ */
+body:has([data-dialog-layer]) .notice-overlay {
+  place-items: start center;
+}
