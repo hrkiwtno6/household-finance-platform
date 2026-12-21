@@ -4,13 +4,22 @@
 
 **[架空データで試す](https://hrkiwtno6.github.io/household-finance-platform/)**　·　[突合ロジックの実行例](RECONCILIATION.md)　·　[画面の実装](dashboard/src/app)　·　[API](jcb-api-server/src/modules)
 
-![公開デモ。月次合計、カテゴリ別支出、明細ごとの共用・個人の切り替え](preview.png)
+![支払い予定と世帯メンバーごとの入金内訳](preview.png)
 
-### まず試してほしいこと
+### デモで試せること
 
-4月18日の「緑のマルシェ」を共用から個人に切り替える。支出合計は36,060円のまま、共用分が28,700円から23,800円に変わる。月を切り替えたり、個人の明細だけを表示したりできる。変更はブラウザのメモリ内にだけ残る。
+1. [支払い予定](https://hrkiwtno6.github.io/household-finance-platform/)でカードを選び、引き落とし額と二人の入金内訳を確認する。明細の利用区分を「共有」から個人名に変えて「仕分け変更を保存」を押すと、負担額が変わる。
+2. [利用分析](https://hrkiwtno6.github.io/household-finance-platform/#/metrics/summary)で今月の支出を過去の月と比較し、「増減要因」で内訳を確認する。
+3. [日別・明細](https://hrkiwtno6.github.io/household-finance-platform/#/metrics/daily)でカレンダーの日付を選び、明細を絞り込む。[手入力](https://hrkiwtno6.github.io/household-finance-platform/#/metrics/daily/new)から架空の支出も追加できる。
 
-公開デモは操作を体験するために作った[静的な画面](docs)。本体のAngular画面は下記のソースで確認できる。実際のメールやカード情報の入力、認証、外部APIへの接続は不要。
+![利用分析のサマリーと月別推移](analysis.png)
+
+### 本体と公開デモの違い
+
+デモは本体と同じ[Angularの画面](dashboard/src/app)と[ルート定義](dashboard/src/app/app.routes.ts)を使用する。[デモ用の起動設定](dashboard/src/demo/main.ts)でHTTPリクエストを[モックAPI](dashboard/src/demo/mock-api.ts)に渡し、閲覧日を基準に架空の取引と支払い予定を生成する。GitHub Pages上で各画面を直接開けるように、URLにはハッシュ形式を使う。
+
+- 認証済みの架空ユーザーで始まる。仕分け・金額・支払状態の変更はメモリ内のみで、再読み込みすると元に戻る。テーマ等の表示設定はブラウザに残る場合がある。
+- 本番のAPIやDBには接続しない。AI相談は固定応答で、実ファイルの取込、レシート解析、立替の登録・解除などは対象外。実際の個人情報やカード明細は入力しないこと。
 
 ## なぜ二段階で集計するのか
 
@@ -49,7 +58,7 @@ flowchart TD
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-[localhost:8080](http://127.0.0.1:8080/) を開く。月の移動、区分の変更、絞り込み、初期化ができる。
+[localhost:8080](http://127.0.0.1:8080/) を開く。ビルド済みのAngularデモが開く。
 
 ### 2. 突合とテスト
 
@@ -62,7 +71,7 @@ python -m unittest -v
 
 ### 3. FastAPIのローカル実行例
 
-仮想環境で次を実行し、[APIドキュメント](http://127.0.0.1:8000/docs) を開く。架空の明細を照合する `/api/reconciliation` と、本体の割り勘処理を呼ぶ `/api/split?yen=1001&people=2` を試せる。静的画面とは独立している。
+仮想環境で次を実行し、[APIドキュメント](http://127.0.0.1:8000/docs) を開く。架空の明細を照合する `/api/reconciliation` と、本体の割り勘処理を呼ぶ `/api/split?yen=1001&people=2` を試せる。ブラウザ内のモックAPIとは独立している。
 
 ```sh
 python -m pip install -r requirements-demo.txt
@@ -70,12 +79,13 @@ python check_api.py
 python -m uvicorn demo_api:app --host 127.0.0.1
 ```
 
-### 4. Angular本体のビルド
+### 4. Angular本体とデモのビルド
 
 ```sh
 cd dashboard
 npm install
-npm run build
+npm run build        # 通常のアプリ
+npm run build:demo   # モック版をビルドしてリポジトリ直下の docs/ に出力
 ```
 
 Node.js 24 でビルドを確認。実運用の画面を使うには認証・API・DBの設定が別途必要となる。

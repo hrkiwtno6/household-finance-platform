@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build --base-href ./"
+    "build": "ng build --base-href ./",
+    "build:demo": "ng build --configuration demo --base-href ./ && node scripts/export-demo.mjs"
   },
   "private": true,
   "packageManager": "npm@11.11.0",

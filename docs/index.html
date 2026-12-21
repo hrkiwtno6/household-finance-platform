@@ -1,13 +1,37 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>ふたりの家計簿 | Household Finance Platform</title><link rel="stylesheet" href="style.css">
-<header><div><b><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#176955"/><path d="M7 21v-9h6v9m3 0V7h4v14m3 0v-6h3v6" fill="#dbfaab"/></svg>ふたりの家計簿</b><small>架空データのデモ</small><a href="https://github.com/hrkiwtno6/household-finance-platform">GitHub ↗</a></div></header>
-<main><div class="line"><h1>支出の振り返り</h1><div class="line"><button id="prev" aria-label="前月">‹</button><b id="month"></b><button id="next" aria-label="翌月">›</button></div></div>
-<div class="grid"><section class="hero"><div class="line">今月の確定支出 <span id="count"></span></div><strong id="total"></strong><div class="bar"><div id="portion"></div></div><div class="line"><span id="shared"></span><span id="personal"></span></div></section>
-<section><h2>カテゴリ別の支出</h2><div id="cats"></div></section></div>
-<section class="ledger"><div class="line"><h2>利用明細</h2><button id="reset">初期状態に戻す</button></div>
-<p>「共用」「個人」を押すと区分が切り替わり、集計に反映されます。変更は再読み込みで元に戻ります。</p>
-<div id="tabs" class="line"></div><div id="rows" aria-live="polite"></div></section>
-<section><h2>二重計上を防ぐ仕組み</h2><p>カードの利用通知と確定明細を照合します。日付がずれた場合は同日・同額の組を先に確保し、残った候補を前後3日以内で探します。</p>
-<div id="pairs"></div><p>上の確定支出には明細だけを加算しています。対応する明細がない通知は確認用に残します。</p></section>
-<footer>Household Finance Platform　/　公開用シミュレーション</footer></main><script src="demo.js"></script></html>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; base-uri 'self'; form-action 'none'">
+    <title>家計管理｜架空データの操作デモ</title>
+    <base href="./"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script>
+      // 初期描画で誤ったテーマが一瞬見えないよう、Angular が起動する前に
+      // <html data-theme> を決める (#230)。ThemeService が後から同じ規則で
+      // 読み直すので、起動の前後で表示が変わることはない。
+      // 「端末設定」は保存キーが無いことで表す。
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('dashboard.theme');
+        } catch (error) {
+          // プライベートウィンドウなどで読めないことがある。端末設定として扱う。
+        }
+        var dark = saved === 'dark';
+        if (saved !== 'dark' && saved !== 'light') {
+          try {
+            dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          } catch (error) {
+            dark = false;
+          }
+        }
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+
+  <link rel="stylesheet" href="styles-MEQ5L2Q4.css"></head>
+  <body>
+    <app-root></app-root>
+  <script src="main-TARCOFH3.js" type="module"></script></body>
+</html>
